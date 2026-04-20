@@ -1,0 +1,1634 @@
+html_code = '''<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>春江花月夜 - 古诗意境游戏</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        html, body {
+            font-family: 'Noto Serif SC', serif;
+            overflow: hidden;
+            background: #0a1628;
+            color: #e8dcc8;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+        }
+        
+        /* 页面通用样式 */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* 首页样式 */
+        #homeScreen {
+            background: linear-gradient(to bottom, #0a1628 0%, #1a3a52 50%, #2d5a7b 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #homeScreen.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .moon {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #fffef0, #f5f5dc);
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 254, 240, 0.6), 0 0 60px rgba(255, 254, 240, 0.3);
+            margin-bottom: 30px;
+            animation: moonPulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes moonPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+        
+        .title {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(to bottom, #f5f5dc, #c9b896);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .author {
+            font-size: 1rem;
+            color: #8ba4be;
+            margin-bottom: 40px;
+            letter-spacing: 0.2em;
+        }
+        
+        .startBtn {
+            padding: 12px 40px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            background: transparent;
+            border: 2px solid #c9b896;
+            color: #c9b896;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.2em;
+            position: relative;
+            overflow: hidden;
+            -webkit-appearance: none;
+            border-radius: 4px;
+        }
+        
+        .startBtn:active {
+            background: rgba(201, 184, 150, 0.3);
+            transform: scale(0.95);
+        }
+        
+        /* 第一关页面 */
+        #level1Page {
+            background: linear-gradient(to bottom, #0a1628 0%, #1a3a52 50%, #2d5a7b 100%);
+            z-index: 200;
+        }
+        
+        #level1Canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .level1UI {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .level1UI > * {
+            pointer-events: auto;
+        }
+        
+        .levelIndicator {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(10, 22, 40, 0.7);
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(201, 184, 150, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .levelDot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(201, 184, 150, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .levelDot.active {
+            background: #c9b896;
+            box-shadow: 0 0 8px #c9b896;
+        }
+        
+        .levelDot.completed {
+            background: #7fb069;
+        }
+        
+        .targetPoem {
+            position: absolute;
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+            color: #f5f5dc;
+            text-align: center;
+            background: rgba(10, 22, 40, 0.6);
+            padding: 10px 25px;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 184, 150, 0.2);
+            letter-spacing: 0.15em;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            white-space: nowrap;
+        }
+        
+        .progressDisplay {
+            position: absolute;
+            top: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1rem;
+            color: #8ba4be;
+            background: rgba(10, 22, 40, 0.5);
+            padding: 8px 20px;
+            border-radius: 15px;
+            min-width: 250px;
+            text-align: center;
+            letter-spacing: 0.2em;
+            border: 1px solid rgba(139, 164, 190, 0.2);
+            z-index: 10;
+        }
+        
+        .collectedChar {
+            color: #c9b896;
+            font-weight: 600;
+            margin: 0 2px;
+        }
+        
+        .pendingChar {
+            color: #5a6a7a;
+            margin: 0 2px;
+        }
+        
+        .petal {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            z-index: 5;
+            filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+        }
+        
+        .petal:active {
+            transform: scale(1.15);
+        }
+        
+        .petalInner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffb7c5 0%, #ffc0cb 50%, #ff69b4 100%);
+            border-radius: 0 50% 0 50%;
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 8px rgba(255,255,255,0.3);
+        }
+        
+        .petal.empty .petalInner {
+            background: linear-gradient(135deg, #ffb7c5 0%, #ffc0cb 50%, #ff69b4 100%);
+            opacity: 0.7;
+        }
+        
+        .petal.wrong .petalInner {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 50%, #9b2c2c 100%);
+        }
+        
+        .petalText {
+            transform: rotate(-45deg);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            user-select: none;
+        }
+        
+        .petal.empty .petalText {
+            display: none;
+        }
+        
+        .errorFlash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(229, 62, 62, 0.3);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+        
+        .errorFlash.show {
+            opacity: 1;
+        }
+        
+        .hint {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #8ba4be;
+            font-size: 0.75rem;
+            opacity: 0.7;
+            background: rgba(10, 22, 40, 0.5);
+            padding: 6px 15px;
+            border-radius: 10px;
+            z-index: 10;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        /* 第二关页面 - 优化布局确保4张卡片全显示 */
+        #level2Page {
+            background: linear-gradient(to bottom, #0a1628 0%, #1a3a52 50%, #2d5a7b 100%);
+            z-index: 300;
+        }
+        
+        #level2Canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .level2UI {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            overflow: hidden;
+        }
+        
+        .level2UI > * {
+            pointer-events: auto;
+        }
+        
+        .level2Title {
+            font-size: 1rem;
+            color: #f5f5dc;
+            text-align: center;
+            background: rgba(10, 22, 40, 0.6);
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 184, 150, 0.2);
+            letter-spacing: 0.1em;
+            backdrop-filter: blur(5px);
+            margin-bottom: 6px;
+            margin-top: 45px;
+            white-space: nowrap;
+        }
+        
+        .sortingContainer {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-height: 0;
+        }
+        
+        .slotsArea {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            background: rgba(10, 22, 40, 0.5);
+            border-radius: 10px;
+            border: 1px solid rgba(201, 184, 150, 0.2);
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .verseSlot {
+            background: rgba(201, 184, 150, 0.1);
+            border: 2px dashed rgba(201, 184, 150, 0.3);
+            border-radius: 8px;
+            padding: 10px 12px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .verseSlot.dragover {
+            background: rgba(201, 184, 150, 0.3);
+            border-color: #c9b896;
+        }
+        
+        .verseSlot.correct {
+            border-color: #7fb069;
+            background: rgba(127, 176, 105, 0.2);
+        }
+        
+        .verseCard {
+            background: linear-gradient(135deg, rgba(201, 184, 150, 0.95), rgba(139, 164, 190, 0.95));
+            color: #0a1628;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+            text-align: center;
+            line-height: 1.4;
+            width: 100%;
+            word-break: keep-all;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .verseCard.selected {
+            transform: scale(1.03);
+            box-shadow: 0 5px 20px rgba(201, 184, 150, 0.6);
+            border: 2px solid #c9b896;
+        }
+        
+        /* 池子区域 - 确保4张卡片完整显示 */
+        .poolArea {
+            min-height: 120px;
+            max-height: 140px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            align-content: center;
+            padding: 12px;
+            background: rgba(10, 22, 40, 0.7);
+            border-radius: 10px;
+            border: 2px solid rgba(201, 184, 150, 0.3);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            flex-shrink: 0;
+        }
+        
+        .poolArea .verseCard {
+            width: auto;
+            flex: 1 1 45%;
+            min-width: 140px;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 12px 16px;
+            font-size: 1rem;
+        }
+        
+        /* 成功弹窗 */
+        .successModal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(10, 22, 40, 0.95);
+            border: 2px solid #c9b896;
+            padding: 30px 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            backdrop-filter: blur(10px);
+            width: 85%;
+            max-width: 350px;
+        }
+        
+        .successModal.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .successModal h2 {
+            font-size: 1.5rem;
+            color: #7fb069;
+            margin-bottom: 15px;
+            letter-spacing: 0.2em;
+        }
+        
+        .successModal p {
+            color: #8ba4be;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+        
+        .nextBtn {
+            padding: 10px 30px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: #c9b896;
+            border: none;
+            color: #0a1628;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            -webkit-appearance: none;
+        }
+        
+        .nextBtn:active {
+            background: #f5f5dc;
+            transform: scale(0.95);
+        }
+        
+        /* 最终展示页面 */
+        #finalPage {
+            background: linear-gradient(to bottom, #0a1628 0%, #1a3a52 30%, #2d5a7b 60%, #1a3a52 100%);
+            z-index: 400;
+        }
+        
+        #finalCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .finalContent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .poemWrapper {
+            background: rgba(10, 22, 40, 0.85);
+            border: 1px solid rgba(201, 184, 150, 0.3);
+            border-radius: 15px;
+            padding: 25px 30px;
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+        
+        .finalTitle {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            letter-spacing: 0.3em;
+            background: linear-gradient(to bottom, #f5f5dc, #c9b896);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+        
+        .finalAuthor {
+            font-size: 0.9rem;
+            color: #8ba4be;
+            margin-bottom: 20px;
+            letter-spacing: 0.2em;
+            text-align: center;
+        }
+        
+        .poemLine {
+            font-size: 1rem;
+            color: #e8dcc8;
+            letter-spacing: 0.1em;
+            margin: 8px 0;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 0.6s forwards;
+            line-height: 1.6;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .restartBtn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: transparent;
+            border: 2px solid #c9b896;
+            color: #c9b896;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.15em;
+            border-radius: 20px;
+            -webkit-appearance: none;
+        }
+        
+        .restartBtn:active {
+            background: rgba(201, 184, 150, 0.2);
+            transform: scale(0.95);
+        }
+        
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        /* 横屏提示 */
+        @media screen and (orientation: landscape) and (max-height: 500px) {
+            .title {
+                font-size: 1.5rem;
+            }
+            .moon {
+                width: 50px;
+                height: 50px;
+            }
+            .startBtn {
+                padding: 8px 25px;
+                font-size: 0.9rem;
+            }
+            .level2Title {
+                margin-top: 35px;
+                margin-bottom: 4px;
+            }
+            .slotsArea {
+                gap: 4px;
+                padding: 8px;
+            }
+            .verseSlot {
+                min-height: 36px;
+                padding: 6px 8px;
+            }
+            .verseCard {
+                font-size: 0.8rem;
+                padding: 6px 10px;
+            }
+            .poolArea {
+                min-height: 100px;
+                max-height: 120px;
+                padding: 8px;
+            }
+            .poolArea .verseCard {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 首页 -->
+    <div id="homeScreen" class="page active">
+        <div class="moon"></div>
+        <h1 class="title">春江花月夜</h1>
+        <p class="author">唐 · 张若虚</p>
+        <button class="startBtn" onclick="startGame()">进入诗境</button>
+    </div>
+    
+    <!-- 第一关页面 -->
+    <div id="level1Page" class="page">
+        <canvas id="level1Canvas"></canvas>
+        <div class="level1UI">
+            <div class="levelIndicator">
+                <div class="levelDot active" id="dot1"></div>
+                <div class="levelDot" id="dot2"></div>
+            </div>
+            <div class="targetPoem" id="targetPoem">目标：春江潮水连海平</div>
+            <div class="progressDisplay" id="progressDisplay">
+                <span class="pendingChar">春</span>
+                <span class="pendingChar">江</span>
+                <span class="pendingChar">潮</span>
+                <span class="pendingChar">水</span>
+                <span class="pendingChar">连</span>
+                <span class="pendingChar">海</span>
+                <span class="pendingChar">平</span>
+            </div>
+            <div class="hint">点击飘落的花瓣，按正确顺序收集诗句（空白花瓣会失败！）</div>
+        </div>
+        <div class="errorFlash" id="errorFlash"></div>
+        <div class="successModal" id="successModal1">
+            <h2>关卡完成</h2>
+            <p id="successText1">诗句已还原，意境渐显...</p>
+            <button class="nextBtn" onclick="goToLevel2()">继续</button>
+        </div>
+    </div>
+    
+    <!-- 第二关页面 -->
+    <div id="level2Page" class="page">
+        <canvas id="level2Canvas"></canvas>
+        <div class="level2UI">
+            <div class="levelIndicator">
+                <div class="levelDot completed" id="dot1_l2"></div>
+                <div class="levelDot active" id="dot2_l2"></div>
+            </div>
+            <div class="level2Title">拖动诗句排序，还原诗意</div>
+            <div class="sortingContainer">
+                <div class="slotsArea" id="slotsArea">
+                    <div class="verseSlot" data-index="0"></div>
+                    <div class="verseSlot" data-index="1"></div>
+                    <div class="verseSlot" data-index="2"></div>
+                    <div class="verseSlot" data-index="3"></div>
+                </div>
+                <div class="poolArea" id="versePool"></div>
+            </div>
+        </div>
+        <div class="successModal" id="successModal2">
+            <h2>关卡完成</h2>
+            <p>四句连章，诗意盎然</p>
+            <button class="nextBtn" onclick="goToFinal()">赏全诗</button>
+        </div>
+    </div>
+    
+    <!-- 最终展示页面 -->
+    <div id="finalPage" class="page">
+        <canvas id="finalCanvas"></canvas>
+        <div class="finalContent">
+            <div class="poemWrapper">
+                <h1 class="finalTitle">春江花月夜</h1>
+                <p class="finalAuthor">唐 · 张若虚</p>
+                <div id="fullPoem"></div>
+                <button class="restartBtn" onclick="location.reload()">再赏一遍</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const poem = {
+            title: "春江花月夜",
+            author: "唐 · 张若虚",
+            lines: [
+                "春江潮水连海平，海上明月共潮生。",
+                "滟滟随波千万里，何处春江无月明！",
+                "江流宛转绕芳甸，月照花林皆似霰；",
+                "空里流霜不觉飞，汀上白沙看不见。",
+                "江天一色无纤尘，皎皎空中孤月轮。",
+                "江畔何人初见月？江月何年初照人？",
+                "人生代代无穷已，江月年年望相似。",
+                "不知江月待何人，但见长江送流水。",
+                "白云一片去悠悠，青枫浦上不胜愁。",
+                "谁家今夜扁舟子？何处相思明月楼？",
+                "可怜楼上月裴回，应照离人妆镜台。",
+                "玉户帘中卷不去，捣衣砧上拂还来。",
+                "此时相望不相闻，愿逐月华流照君。",
+                "鸿雁长飞光不度，鱼龙潜跃水成文。",
+                "昨夜闲潭梦落花，可怜春半不还家。",
+                "江水流春去欲尽，江潭落月复西斜。",
+                "斜月沉沉藏海雾，碣石潇湘无限路。",
+                "不知乘月几人归，落月摇情满江树。"
+            ]
+        };
+        
+        // 随机选择第一关诗句
+        function getRandomLevel1Target() {
+            const candidates = [
+                "春江潮水连海平",
+                "海上明月共潮生",
+                "滟滟随波千万里",
+                "何处春江无月明",
+                "江流宛转绕芳甸",
+                "月照花林皆似霰",
+                "江天一色无纤尘",
+                "皎皎空中孤月轮",
+                "江畔何人初见月",
+                "江月何年初照人",
+                "人生代代无穷已",
+                "江月年年望相似",
+                "不知江月待何人",
+                "但见长江送流水",
+                "白云一片去悠悠",
+                "青枫浦上不胜愁",
+                "昨夜闲潭梦落花",
+                "可怜春半不还家"
+            ];
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        
+        // 随机选择第二关4句连续诗句
+        function getRandomLevel2Lines() {
+            const maxStartIndex = poem.lines.length - 4;
+            const startIndex = Math.floor(Math.random() * (maxStartIndex + 1));
+            return poem.lines.slice(startIndex, startIndex + 4);
+        }
+        
+        // 当前游戏使用的诗句
+        let level1Target = "";
+        let level2Lines = [];
+        
+        // 全局状态
+        let gameState = {
+            currentLevel: 0,
+            collectedChars: [],
+            gameActive: false,
+            petals: [],
+            animationIds: {}
+        };
+        
+        // 页面切换函数
+        function switchPage(fromId, toId, callback) {
+            const fromPage = document.getElementById(fromId);
+            const toPage = document.getElementById(toId);
+            
+            fromPage.style.opacity = '0';
+            
+            setTimeout(() => {
+                fromPage.classList.remove('active');
+                toPage.classList.add('active');
+                void toPage.offsetWidth;
+                toPage.style.opacity = '1';
+                
+                if (callback) {
+                    setTimeout(callback, 300);
+                }
+            }, 300);
+        }
+        
+        // 绘制背景函数
+        function drawBackground(ctx, width, height) {
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, '#0a1628');
+            gradient.addColorStop(0.5, '#1a3a52');
+            gradient.addColorStop(1, '#2d5a7b');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            // 月亮
+            ctx.save();
+            ctx.shadowBlur = 50;
+            ctx.shadowColor = 'rgba(255, 254, 240, 0.5)';
+            ctx.fillStyle = '#fffef0';
+            ctx.beginPath();
+            ctx.arc(width * 0.8, height * 0.12, Math.min(width, height) * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // 远山
+            ctx.fillStyle = 'rgba(26, 58, 82, 0.8)';
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let i = 0; i <= width; i += 50) {
+                ctx.lineTo(i, height * 0.65 + Math.sin(i * 0.01) * 30);
+            }
+            ctx.lineTo(width, height);
+            ctx.fill();
+            
+            // 江水
+            const waterGradient = ctx.createLinearGradient(0, height * 0.75, 0, height);
+            waterGradient.addColorStop(0, 'rgba(45, 90, 123, 0.6)');
+            waterGradient.addColorStop(1, 'rgba(10, 22, 40, 0.9)');
+            ctx.fillStyle = waterGradient;
+            ctx.fillRect(0, height * 0.75, width, height * 0.25);
+            
+            // 水波
+            ctx.strokeStyle = 'rgba(201, 184, 150, 0.2)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath();
+                const offset = Date.now() * 0.001 + i;
+                for (let x = 0; x < width; x += 10) {
+                    const y = height * 0.8 + Math.sin(x * 0.01 + offset) * 5 + i * 10;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+        }
+        
+        // 开始游戏
+        function startGame() {
+            // 随机选择诗句
+            level1Target = getRandomLevel1Target();
+            level2Lines = getRandomLevel2Lines();
+            
+            // 更新第一关显示
+            document.getElementById('targetPoem').textContent = '目标：' + level1Target;
+            updateProgress();
+            
+            switchPage('homeScreen', 'level1Page', () => {
+                initLevel1();
+            });
+        }
+        
+        // 初始化第一关
+        function initLevel1() {
+            const canvas = document.getElementById('level1Canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            
+            function animate() {
+                if (!document.getElementById('level1Page').classList.contains('active')) return;
+                drawBackground(ctx, width, height);
+                gameState.animationIds.level1 = requestAnimationFrame(animate);
+            }
+            animate();
+            
+            gameState.currentLevel = 1;
+            gameState.gameActive = true;
+            gameState.collectedChars = [];
+            updateProgress();
+            
+            const spawnInterval = setInterval(() => {
+                if (!gameState.gameActive || !document.getElementById('level1Page').classList.contains('active')) {
+                    clearInterval(spawnInterval);
+                    return;
+                }
+                spawnPetal();
+            }, 800);
+            
+            gameLoop();
+        }
+        
+        // 花瓣类
+        class Petal {
+            constructor(char, isTarget, isEmpty) {
+                this.element = document.createElement('div');
+                this.element.className = 'petal';
+                if (isEmpty) this.element.classList.add('empty');
+                
+                this.char = char;
+                this.isTarget = isTarget;
+                this.isEmpty = isEmpty;
+                this.x = Math.random() * (window.innerWidth - 60) + 30;
+                this.y = -60;
+                this.speed = Math.random() * 1.2 + 0.6;
+                this.sway = Math.random() * 1.5 - 0.75;
+                this.swaySpeed = Math.random() * 0.02 + 0.01;
+                this.time = 0;
+                this.clicked = false;
+                
+                const textContent = isEmpty ? '' : char;
+                
+                this.element.innerHTML = `
+                    <div class="petalInner">
+                        <span class="petalText">${textContent}</span>
+                    </div>
+                `;
+                
+                this.element.style.left = this.x + 'px';
+                this.element.style.top = this.y + 'px';
+                
+                this.element.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.onClick();
+                });
+                this.element.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.onClick();
+                }, { passive: false });
+                
+                document.getElementById('level1Page').appendChild(this.element);
+            }
+            
+            update() {
+                if (this.clicked) return;
+                
+                this.y += this.speed;
+                this.time += this.swaySpeed;
+                this.x += Math.sin(this.time) * this.sway;
+                
+                this.element.style.left = this.x + 'px';
+                this.element.style.top = this.y + 'px';
+                this.element.style.transform = `rotate(${Math.sin(this.time) * 15}deg)`;
+                
+                if (this.y > window.innerHeight + 60) {
+                    this.remove();
+                    return false;
+                }
+                return true;
+            }
+            
+            onClick() {
+                if (this.clicked || !gameState.gameActive) return;
+                this.clicked = true;
+                
+                if (this.isEmpty) {
+                    this.element.classList.add('wrong');
+                    showError();
+                    setTimeout(() => this.remove(), 500);
+                } else if (this.isTarget) {
+                    const nextChar = level1Target[gameState.collectedChars.length];
+                    if (this.char === nextChar) {
+                        gameState.collectedChars.push(this.char);
+                        updateProgress();
+                        createParticles(this.x, this.y, '#c9b896');
+                        this.remove();
+                        
+                        if (gameState.collectedChars.length === level1Target.length) {
+                            level1Complete();
+                        }
+                    } else {
+                        this.element.classList.add('wrong');
+                        showError();
+                        setTimeout(() => this.remove(), 500);
+                    }
+                } else {
+                    this.element.classList.add('wrong');
+                    showError();
+                    setTimeout(() => this.remove(), 500);
+                }
+            }
+            
+            remove() {
+                this.element.style.transition = 'all 0.3s';
+                this.element.style.opacity = '0';
+                this.element.style.transform += ' scale(0)';
+                setTimeout(() => {
+                    if (this.element.parentNode) {
+                        this.element.parentNode.removeChild(this.element);
+                    }
+                }, 300);
+            }
+        }
+        
+        function spawnPetal() {
+            if (!gameState.gameActive) return;
+            
+            const rand = Math.random();
+            let char, isTarget, isEmpty;
+            
+            if (rand < 0.7) {
+                const remainingChars = level1Target.split('').filter((c, i) => !gameState.collectedChars.includes(c) || gameState.collectedChars.indexOf(c) !== i);
+                const neededChar = level1Target[gameState.collectedChars.length];
+                if (Math.random() < 0.4 && remainingChars.includes(neededChar)) {
+                    char = neededChar;
+                } else {
+                    char = remainingChars[Math.floor(Math.random() * remainingChars.length)] || neededChar;
+                }
+                isTarget = true;
+                isEmpty = false;
+            } else if (rand < 0.85) {
+                const otherChars = "海上明月共潮生滟滟随波千万里何处江流宛转绕芳甸照花林皆似霰空里流霜不觉飞汀白沙看不见天一色无纤尘皎皎空中孤月轮畔何人初见年初照人人生代代无穷已年年望相似不知待但见长江送流水白云一片去悠悠青枫浦上不胜愁谁家今夜扁舟子相思楼可怜楼上裴回应离妆镜台玉户帘中卷不去捣衣砧拂还来此时相望不相闻愿逐华照君鸿雁长光不度鱼龙潜跃水成文昨夜闲潭梦落花春半还家水欲尽潭复西斜沉沉藏海雾碣石潇湘无限路乘几人归落摇情满树";
+                char = otherChars[Math.floor(Math.random() * otherChars.length)];
+                isTarget = false;
+                isEmpty = false;
+            } else {
+                char = '';
+                isTarget = false;
+                isEmpty = true;
+            }
+            
+            const petal = new Petal(char, isTarget, isEmpty);
+            gameState.petals.push(petal);
+        }
+        
+        function gameLoop() {
+            if (gameState.gameActive && document.getElementById('level1Page').classList.contains('active')) {
+                gameState.petals = gameState.petals.filter(p => p.update());
+                requestAnimationFrame(gameLoop);
+            }
+        }
+        
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 6; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                p.style.width = '4px';
+                p.style.height = '4px';
+                p.style.background = color;
+                p.style.borderRadius = '50%';
+                document.getElementById('level1Page').appendChild(p);
+                
+                const angle = (Math.PI * 2 * i) / 6;
+                const velocity = 2;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+                
+                let opacity = 1;
+                let px = x;
+                let py = y;
+                
+                const anim = setInterval(() => {
+                    px += vx;
+                    py += vy;
+                    opacity -= 0.02;
+                    p.style.left = px + 'px';
+                    p.style.top = py + 'px';
+                    p.style.opacity = opacity;
+                    
+                    if (opacity <= 0) {
+                        clearInterval(anim);
+                        p.remove();
+                    }
+                }, 16);
+            }
+        }
+        
+        function showError() {
+            const flash = document.getElementById('errorFlash');
+            flash.classList.add('show');
+            setTimeout(() => flash.classList.remove('show'), 300);
+            
+            gameState.collectedChars = [];
+            updateProgress();
+            
+            gameState.petals.forEach(p => p.remove());
+            gameState.petals = [];
+        }
+        
+        function updateProgress() {
+            const display = document.getElementById('progressDisplay');
+            let html = '';
+            for (let i = 0; i < level1Target.length; i++) {
+                if (i < gameState.collectedChars.length) {
+                    html += `<span class="collectedChar">${level1Target[i]}</span>`;
+                } else {
+                    html += `<span class="pendingChar">${level1Target[i]}</span>`;
+                }
+            }
+            display.innerHTML = html;
+        }
+        
+        function level1Complete() {
+            gameState.gameActive = false;
+            document.getElementById('successText1').textContent = level1Target + ' - 已完成';
+            setTimeout(() => {
+                document.getElementById('successModal1').classList.add('show');
+            }, 500);
+        }
+        
+        // 前往第二关
+        function goToLevel2() {
+            document.getElementById('successModal1').classList.remove('show');
+            
+            if (gameState.animationIds.level1) {
+                cancelAnimationFrame(gameState.animationIds.level1);
+            }
+            gameState.petals.forEach(p => p.remove());
+            gameState.petals = [];
+            
+            switchPage('level1Page', 'level2Page', () => {
+                initLevel2();
+            });
+        }
+        
+        // 初始化第二关
+        function initLevel2() {
+            const canvas = document.getElementById('level2Canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            
+            function animate() {
+                if (!document.getElementById('level2Page').classList.contains('active')) return;
+                drawBackground(ctx, width, height);
+                gameState.animationIds.level2 = requestAnimationFrame(animate);
+            }
+            animate();
+            
+            // 打乱诗句
+            const shuffled = [...level2Lines].sort(() => Math.random() - 0.5);
+            
+            const pool = document.getElementById('versePool');
+            pool.innerHTML = '';
+            
+            // 创建卡片
+            shuffled.forEach((line) => {
+                const card = createVerseCard(line);
+                pool.appendChild(card);
+            });
+            
+            // 为槽位添加点击事件
+            document.querySelectorAll('.verseSlot').forEach(slot => {
+                slot.addEventListener('click', () => {
+                    if (selectedCard) {
+                        const existingCard = slot.querySelector('.verseCard');
+                        if (existingCard) {
+                            document.getElementById('versePool').appendChild(existingCard);
+                        }
+                        
+                        slot.appendChild(selectedCard);
+                        selectedCard.classList.remove('selected');
+                        selectedCard = null;
+                        
+                        checkLevel2Completion();
+                    }
+                });
+                
+                slot.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    slot.click();
+                }, { passive: false });
+            });
+            
+            // 池子点击放回
+            pool.addEventListener('click', (e) => {
+                if (selectedCard && selectedCard.parentNode.classList.contains('verseSlot')) {
+                    pool.appendChild(selectedCard);
+                    selectedCard.classList.remove('selected');
+                    selectedCard = null;
+                    checkLevel2Completion();
+                }
+            });
+        }
+        
+        let selectedCard = null;
+        
+        function createVerseCard(line) {
+            const card = document.createElement('div');
+            card.className = 'verseCard';
+            card.textContent = line;
+            card.dataset.line = line;
+            
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                
+                if (selectedCard === card) {
+                    card.classList.remove('selected');
+                    selectedCard = null;
+                } else {
+                    if (selectedCard) {
+                        selectedCard.classList.remove('selected');
+                    }
+                    card.classList.add('selected');
+                    selectedCard = card;
+                }
+            });
+            
+            card.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                card.click();
+            }, { passive: false });
+            
+            return card;
+        }
+        
+        function checkLevel2Completion() {
+            const slots = document.querySelectorAll('.verseSlot');
+            let correct = 0;
+            let filled = 0;
+            
+            slots.forEach((slot, index) => {
+                const card = slot.querySelector('.verseCard');
+                if (card) {
+                    filled++;
+                    if (card.dataset.line === level2Lines[index]) {
+                        correct++;
+                        slot.classList.add('correct');
+                    } else {
+                        slot.classList.remove('correct');
+                    }
+                } else {
+                    slot.classList.remove('correct');
+                }
+            });
+            
+            if (filled === 4 && correct === 4) {
+                setTimeout(() => {
+                    document.getElementById('successModal2').classList.add('show');
+                }, 500);
+            }
+        }
+        
+        // 前往最终页
+        function goToFinal() {
+            document.getElementById('successModal2').classList.remove('show');
+            
+            if (gameState.animationIds.level2) {
+                cancelAnimationFrame(gameState.animationIds.level2);
+            }
+            
+            switchPage('level2Page', 'finalPage', () => {
+                initFinal();
+            });
+        }
+        
+        // 初始化最终页
+        function initFinal() {
+            const container = document.getElementById('fullPoem');
+            container.innerHTML = '';
+            poem.lines.forEach((line, index) => {
+                const div = document.createElement('div');
+                div.className = 'poemLine';
+                div.textContent = line;
+                div.style.animationDelay = (index * 0.08) + 's';
+                container.appendChild(div);
+            });
+            
+            initFinalBackground();
+        }
+        
+        // 最终背景动画
+        function initFinalBackground() {
+            const canvas = document.getElementById('finalCanvas');
+            const fctx = canvas.getContext('2d');
+            let width, height;
+            
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            
+            const finalPetals = [];
+            class FinalPetal {
+                constructor() {
+                    this.reset();
+                }
+                
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = -20;
+                    this.size = Math.random() * 12 + 8;
+                    this.speedY = Math.random() * 0.8 + 0.4;
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.rotation = Math.random() * Math.PI * 2;
+                    this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+                    this.opacity = Math.random() * 0.6 + 0.4;
+                    this.color = `hsl(${Math.random() * 60 + 300}, 70%, ${Math.random() * 20 + 70}%)`;
+                }
+                
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX + Math.sin(this.y * 0.01) * 0.3;
+                    this.rotation += this.rotationSpeed;
+                    
+                    if (this.y > height + 20) {
+                        this.reset();
+                    }
+                }
+                
+                draw() {
+                    fctx.save();
+                    fctx.globalAlpha = this.opacity;
+                    fctx.translate(this.x, this.y);
+                    fctx.rotate(this.rotation);
+                    fctx.fillStyle = this.color;
+                    fctx.beginPath();
+                    fctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
+                    fctx.fill();
+                    fctx.restore();
+                }
+            }
+            
+            for (let i = 0; i < 40; i++) {
+                finalPetals.push(new FinalPetal());
+            }
+            
+            const rabbit = {
+                x: width * 0.15,
+                y: height * 0.25,
+                size: 30,
+                jumpPhase: 0
+            };
+            
+            const boat = {
+                x: width * 0.7,
+                y: height * 0.75,
+                width: 100,
+                height: 35,
+                swayPhase: 0
+            };
+            
+            function drawRabbit(x, y, size) {
+                fctx.save();
+                fctx.translate(x, y);
+                
+                fctx.fillStyle = '#f5f5dc';
+                fctx.shadowBlur = 15;
+                fctx.shadowColor = 'rgba(245, 245, 220, 0.5)';
+                
+                fctx.beginPath();
+                fctx.ellipse(0, 0, size * 0.8, size * 0.6, 0, 0, Math.PI * 2);
+                fctx.fill();
+                
+                fctx.beginPath();
+                fctx.arc(-size * 0.5, -size * 0.3, size * 0.4, 0, Math.PI * 2);
+                fctx.fill();
+                
+                fctx.beginPath();
+                fctx.ellipse(-size * 0.6, -size * 0.9, size * 0.15, size * 0.5, -0.3, 0, Math.PI * 2);
+                fctx.fill();
+                fctx.beginPath();
+                fctx.ellipse(-size * 0.3, -size * 0.9, size * 0.15, size * 0.5, 0.3, 0, Math.PI * 2);
+                fctx.fill();
+                
+                fctx.fillStyle = '#333';
+                fctx.beginPath();
+                fctx.arc(-size * 0.6, -size * 0.4, size * 0.06, 0, Math.PI * 2);
+                fctx.fill();
+                
+                fctx.fillStyle = '#f5f5dc';
+                fctx.beginPath();
+                fctx.arc(size * 0.7, size * 0.1, size * 0.2, 0, Math.PI * 2);
+                fctx.fill();
+                
+                fctx.restore();
+            }
+            
+            function drawBoat(x, y, width, height, sway) {
+                fctx.save();
+                fctx.translate(x, y);
+                fctx.rotate(sway * 0.05);
+                
+                fctx.fillStyle = 'rgba(0,0,0,0.3)';
+                fctx.beginPath();
+                fctx.ellipse(10, 10, width/2, height/2, 0, 0, Math.PI * 2);
+                fctx.fill();
+                
+                const grad = fctx.createLinearGradient(0, -height/2, 0, height/2);
+                grad.addColorStop(0, '#8b4513');
+                grad.addColorStop(0.5, '#a0522d');
+                grad.addColorStop(1, '#654321');
+                fctx.fillStyle = grad;
+                fctx.beginPath();
+                fctx.moveTo(-width/2, 0);
+                fctx.quadraticCurveTo(-width/2, height/2, 0, height/2);
+                fctx.quadraticCurveTo(width/2, height/2, width/2, 0);
+                fctx.quadraticCurveTo(width/2, -height/3, 0, -height/3);
+                fctx.quadraticCurveTo(-width/2, -height/3, -width/2, 0);
+                fctx.fill();
+                
+                fctx.fillStyle = '#d2691e';
+                fctx.beginPath();
+                fctx.moveTo(-width/4, -height/3);
+                fctx.quadraticCurveTo(0, -height * 1.2, width/4, -height/3);
+                fctx.lineTo(-width/4, -height/3);
+                fctx.fill();
+                
+                fctx.strokeStyle = '#8b4513';
+                fctx.lineWidth = 2;
+                fctx.beginPath();
+                fctx.moveTo(-width/4, -height/3);
+                fctx.quadraticCurveTo(0, -height * 1.2, width/4, -height/3);
+                fctx.stroke();
+                
+                fctx.fillStyle = '#2c1810';
+                fctx.beginPath();
+                fctx.arc(-width/6, -height/2, height/4, 0, Math.PI * 2);
+                fctx.fill();
+                fctx.beginPath();
+                fctx.moveTo(-width/6, -height/3);
+                fctx.lineTo(-width/4, height/4);
+                fctx.lineTo(-width/8, height/4);
+                fctx.closePath();
+                fctx.fill();
+                
+                fctx.restore();
+            }
+            
+            function drawFlowerForest() {
+                const forestX = width * 0.25;
+                const forestY = height * 0.6;
+                
+                for (let i = 0; i < 6; i++) {
+                    const x = forestX + (i - 3) * 50;
+                    const h = 60 + Math.sin(i * 0.8) * 20;
+                    
+                    fctx.fillStyle = '#4a3728';
+                    fctx.fillRect(x - 2, forestY - h, 4, h);
+                    
+                    fctx.fillStyle = `hsla(${320 + i * 10}, 60%, 70%, 0.8)`;
+                    fctx.beginPath();
+                    fctx.arc(x, forestY - h, 20 + Math.sin(Date.now() * 0.001 + i) * 4, 0, Math.PI * 2);
+                    fctx.fill();
+                }
+            }
+            
+            function animateFinal() {
+                if (!document.getElementById('finalPage').classList.contains('active')) return;
+                
+                const gradient = fctx.createLinearGradient(0, 0, 0, height);
+                gradient.addColorStop(0, '#0a1628');
+                gradient.addColorStop(0.3, '#1a3a52');
+                gradient.addColorStop(0.6, '#2d5a7b');
+                gradient.addColorStop(1, '#1a3a52');
+                fctx.fillStyle = gradient;
+                fctx.fillRect(0, 0, width, height);
+                
+                fctx.fillStyle = '#fff';
+                for (let i = 0; i < 40; i++) {
+                    const x = (i * 137.5) % width;
+                    const y = (i * 71.3) % (height * 0.6);
+                    const twinkle = Math.sin(Date.now() * 0.001 + i) * 0.5 + 0.5;
+                    fctx.globalAlpha = twinkle * 0.8;
+                    fctx.beginPath();
+                    fctx.arc(x, y, Math.random() * 1.2, 0, Math.PI * 2);
+                    fctx.fill();
+                }
+                fctx.globalAlpha = 1;
+                
+                fctx.save();
+                fctx.shadowBlur = 80;
+                fctx.shadowColor = 'rgba(255, 254, 240, 0.8)';
+                fctx.fillStyle = '#fffef0';
+                fctx.beginPath();
+                fctx.arc(width * 0.75, height * 0.12, Math.min(width, height) * 0.08, 0, Math.PI * 2);
+                fctx.fill();
+                
+                const moonGlow = fctx.createRadialGradient(width * 0.75, height * 0.12, 60, width * 0.75, height * 0.12, 250);
+                moonGlow.addColorStop(0, 'rgba(255, 254, 240, 0.3)');
+                moonGlow.addColorStop(1, 'rgba(255, 254, 240, 0)');
+                fctx.fillStyle = moonGlow;
+                fctx.beginPath();
+                fctx.arc(width * 0.75, height * 0.12, 250, 0, Math.PI * 2);
+                fctx.fill();
+                fctx.restore();
+                
+                fctx.fillStyle = 'rgba(26, 58, 82, 0.9)';
+                fctx.beginPath();
+                fctx.moveTo(0, height);
+                for (let x = 0; x <= width; x += 30) {
+                    const y = height * 0.55 + Math.sin(x * 0.005) * 30 + Math.sin(x * 0.02) * 15;
+                    fctx.lineTo(x, y);
+                }
+                fctx.lineTo(width, height);
+                fctx.fill();
+                
+                fctx.fillStyle = 'rgba(45, 90, 123, 0.7)';
+                fctx.beginPath();
+                fctx.moveTo(0, height);
+                for (let x = 0; x <= width; x += 40) {
+                    const y = height * 0.7 + Math.sin(x * 0.008 + 1) * 20;
+                    fctx.lineTo(x, y);
+                }
+                fctx.lineTo(width, height);
+                fctx.fill();
+                
+                drawFlowerForest();
+                
+                const waterGrad = fctx.createLinearGradient(0, height * 0.75, 0, height);
+                waterGrad.addColorStop(0, 'rgba(45, 90, 123, 0.6)');
+                waterGrad.addColorStop(0.5, 'rgba(26, 58, 82, 0.8)');
+                waterGrad.addColorStop(1, 'rgba(10, 22, 40, 0.95)');
+                fctx.fillStyle = waterGrad;
+                fctx.fillRect(0, height * 0.75, width, height * 0.25);
+                
+                fctx.strokeStyle = 'rgba(201, 184, 150, 0.4)';
+                fctx.lineWidth = 1.5;
+                for (let i = 0; i < 5; i++) {
+                    fctx.beginPath();
+                    const offset = Date.now() * 0.0003 + i * 0.5;
+                    for (let x = 0; x < width; x += 15) {
+                        const y = height * 0.8 + Math.sin(x * 0.008 + offset) * 6 + i * 10;
+                        if (x === 0) fctx.moveTo(x, y);
+                        else fctx.lineTo(x, y);
+                    }
+                    fctx.stroke();
+                }
+                
+                const reflectionGrad = fctx.createLinearGradient(width * 0.75, height * 0.75, width * 0.75, height);
+                reflectionGrad.addColorStop(0, 'rgba(255, 254, 240, 0.3)');
+                reflectionGrad.addColorStop(0.5, 'rgba(255, 254, 240, 0.1)');
+                reflectionGrad.addColorStop(1, 'rgba(255, 254, 240, 0)');
+                fctx.fillStyle = reflectionGrad;
+                fctx.beginPath();
+                fctx.ellipse(width * 0.75, height * 0.85, 50, 80, 0, 0, Math.PI * 2);
+                fctx.fill();
+                
+                rabbit.jumpPhase += 0.02;
+                const rabbitY = rabbit.y + Math.sin(rabbit.jumpPhase) * 8;
+                drawRabbit(rabbit.x, rabbitY, rabbit.size);
+                
+                boat.swayPhase += 0.015;
+                const boatY = boat.y + Math.sin(boat.swayPhase) * 4;
+                drawBoat(boat.x, boatY, boat.width, boat.height, Math.sin(boat.swayPhase));
+                
+                finalPetals.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                
+                const mistGrad = fctx.createLinearGradient(0, height * 0.6, 0, height * 0.9);
+                mistGrad.addColorStop(0, 'rgba(201, 184, 150, 0)');
+                mistGrad.addColorStop(0.5, 'rgba(201, 184, 150, 0.1)');
+                mistGrad.addColorStop(1, 'rgba(201, 184, 150, 0)');
+                fctx.fillStyle = mistGrad;
+                fctx.fillRect(0, height * 0.6, width, height * 0.3);
+                
+                requestAnimationFrame(animateFinal);
+            }
+            
+            animateFinal();
+        }
+        
+        // 页面加载完成后确保首页显示
+        window.addEventListener('load', () => {
+            document.getElementById('homeScreen').style.opacity = '1';
+        });
+    </script>
+</body>
+</html>'''
+
+# 保存文件
+with open('/mnt/agents/output/春江花月夜_池子优化版.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+
+print("游戏已优化池子显示！")
+print("\n主要改进：")
+print("1. ✅ 池子区域扩大：")
+print("   - 最小高度：120px → 确保足够空间")
+print("   - 最大高度：140px → 限制不超屏")
+print("   - align-content: center → 内容垂直居中")
+print("2. ✅ 卡片布局优化：")
+print("   - flex: 1 1 45% → 每行2张卡片")
+print("   - 内边距增大：12px 16px")
+print("   - 字体增大：1rem")
+print("3. ✅ 间距调整：")
+print("   - gap: 10px → 卡片间距适中")
+print("   - padding: 12px → 池子内边距充足")
+print("4. ✅ 横屏适配：")
+print("   - 池子高度：100-120px")
+print("   - 卡片padding：8px 12px")
+print("   - 字体：0.85rem")
+print("\n文件已保存至：/mnt/agents/output/春江花月夜_池子优化版.html")
